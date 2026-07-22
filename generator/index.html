@@ -1,0 +1,1073 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Supabase Credential Generator</title>
+        <style>
+            :root {
+                color-scheme: light dark;
+                --bg: #0f172a;
+                --card: #111827;
+                --text: #e5e7eb;
+                --muted: #9ca3af;
+                --border: #374151;
+                --accent: #3ecf8e;
+            }
+            * {
+                box-sizing: border-box;
+            }
+            body {
+                margin: 0;
+                font-family:
+                    ui-sans-serif,
+                    system-ui,
+                    -apple-system,
+                    BlinkMacSystemFont,
+                    "Segoe UI",
+                    sans-serif;
+                background: var(--bg);
+                color: var(--text);
+                line-height: 1.5;
+            }
+            main {
+                width: min(1100px, calc(100% - 32px));
+                margin: 32px auto;
+            }
+            h1 {
+                margin: 0 0 8px;
+                font-size: clamp(1.8rem, 4vw, 3rem);
+            }
+            h2 {
+                margin-top: 32px;
+            }
+            p,
+            li {
+                color: var(--muted);
+            }
+            a {
+                color: var(--accent);
+            }
+            .card {
+                background: color-mix(in srgb, var(--card) 92%, white 8%);
+                border: 1px solid var(--border);
+                border-radius: 14px;
+                padding: 20px;
+                margin: 16px 0;
+            }
+            .warning {
+                border-color: #f59e0b;
+                background: color-mix(in srgb, #451a03 35%, var(--card));
+            }
+            .actions {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 12px;
+                margin: 18px 0;
+            }
+            button {
+                border: 0;
+                border-radius: 10px;
+                padding: 10px 14px;
+                font-weight: 700;
+                cursor: pointer;
+                background: var(--accent);
+                color: #052e1b;
+            }
+            button.secondary {
+                background: #1f2937;
+                color: var(--text);
+                border: 1px solid var(--border);
+            }
+            button.text-button {
+                display: inline;
+                padding: 0;
+                border: 0;
+                border-radius: 0;
+                background: transparent;
+                color: var(--accent);
+                font: inherit;
+                font-weight: inherit;
+                text-decoration: underline;
+                text-underline-offset: 2px;
+            }
+            button.text-button:focus-visible {
+                outline: 2px solid var(--accent);
+                outline-offset: 3px;
+            }
+            label {
+                display: block;
+                font-weight: 700;
+                margin-bottom: 6px;
+            }
+            input,
+            select {
+                width: 100%;
+                border: 1px solid var(--border);
+                background: #020617;
+                color: var(--text);
+                border-radius: 10px;
+                padding: 10px 12px;
+                font: inherit;
+            }
+            input[type="search"]::-webkit-search-cancel-button {
+                appearance: none;
+            }
+            .target-grid {
+                display: grid;
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                gap: 12px;
+                margin-bottom: 10px;
+            }
+            .combobox {
+                position: relative;
+            }
+            .combobox input {
+                padding-right: 36px;
+            }
+            .combobox::after {
+                content: "⌄";
+                position: absolute;
+                top: 10px;
+                right: 13px;
+                color: var(--muted);
+                pointer-events: none;
+            }
+            .combobox-list {
+                position: absolute;
+                z-index: 10;
+                top: calc(100% + 6px);
+                left: 0;
+                right: 0;
+                max-height: 240px;
+                overflow-y: auto;
+                padding: 5px;
+                border: 1px solid var(--border);
+                border-radius: 10px;
+                background: #111827;
+                box-shadow: 0 14px 32px rgb(0 0 0 / 35%);
+            }
+            .combobox-option {
+                display: block;
+                width: 100%;
+                padding: 9px 10px;
+                border-radius: 7px;
+                background: transparent;
+                color: var(--text);
+                text-align: left;
+                font-weight: 600;
+            }
+            .combobox-option:hover,
+            .combobox-option[aria-selected="true"],
+            .combobox-option.is-active {
+                background: #1f2937;
+                color: #d1fae5;
+            }
+            .combobox-empty {
+                margin: 0;
+                padding: 9px 10px;
+                color: var(--muted);
+            }
+            .combobox input:disabled {
+                cursor: not-allowed;
+                opacity: 0.55;
+            }
+            .grid {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+                gap: 14px;
+            }
+            textarea,
+            pre {
+                width: 100%;
+                min-height: 320px;
+                overflow: auto;
+                border: 1px solid var(--border);
+                border-radius: 12px;
+                padding: 14px;
+                background: #020617;
+                color: #d1fae5;
+                font:
+                    12px/1.45 ui-monospace,
+                    SFMono-Regular,
+                    Menlo,
+                    Consolas,
+                    monospace;
+                white-space: pre;
+            }
+            details {
+                margin-top: 16px;
+            }
+            summary {
+                cursor: pointer;
+                font-weight: 800;
+            }
+            .small {
+                font-size: 0.92rem;
+            }
+            .status {
+                margin: 12px 0 0;
+            }
+            .consent {
+                display: flex;
+                gap: 10px;
+                align-items: flex-start;
+                font-weight: 400;
+            }
+            .consent input {
+                width: auto;
+                margin-top: 5px;
+            }
+            [hidden] {
+                display: none !important;
+            }
+            button:disabled {
+                cursor: not-allowed;
+                opacity: 0.55;
+            }
+            @media (max-width: 720px) {
+                .target-grid {
+                    grid-template-columns: 1fr;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <main>
+            <h1>Supabase Credential Generator</h1>
+            <p>
+                Generates Supabase credentials locally that aren't possible to
+                generate with random bytes in Railway natively.
+            </p>
+
+            <section class="card warning">
+                <strong>Important:</strong>
+                <p>
+                    Save the output before closing this page. Treat
+                    <code>SERVICE_ROLE_KEY</code>,
+                    <code>SUPABASE_SECRET_KEY</code>, and asymmetric
+                    service-role keys as server-only credentials. Never expose
+                    them in browser app code.
+                </p>
+            </section>
+
+            <section class="card">
+                <h2>Options</h2>
+                <div class="grid">
+                    <div>
+                        <label for="exp">JWT expiry in days</label>
+                        <input id="exp" inputmode="numeric" />
+                    </div>
+                </div>
+                <div class="actions">
+                    <button id="generate">Generate credentials</button>
+                    <button id="copy" class="secondary">Copy output</button>
+                </div>
+            </section>
+
+            <section class="card">
+                <h2>Railway OAuth</h2>
+                <p>
+                    Connect with Railway, choose the Supabase Studio service,
+                    then generate and add all credentials to that service.
+                    Credentials are generated in this browser.
+                </p>
+                <p class="warning card small">
+                    <strong>Proxy disclaimer:</strong> Your Railway OAuth token
+                    will pass through a Cloudflare Worker because Railway's API
+                    blocks browser requests. You cannot verify that a deployed
+                    worker matches its published
+                    <a href="railway-worker.js">source code</a> or behaves
+                    legitimately. Only continue if you accept this risk.
+                </p>
+                <label class="consent">
+                    <input id="proxy-consent" type="checkbox" />
+                    <span>
+                        I understand and agree to send my Railway OAuth token
+                        through the Cloudflare Worker.
+                    </span>
+                </label>
+                <p>
+                    Manage permissions in
+                    <a href="https://railway.com/account/apps"
+                        >Railway connected apps</a
+                    >. To clear this site's Railway session without revoking
+                    permissions, click
+                    <button
+                        id="disconnect"
+                        class="text-button"
+                        type="button"
+                        aria-label="Clear this site's Railway session"
+                    >
+                        here</button
+                    >.
+                </p>
+                <div class="actions">
+                    <button id="connect" disabled>Connect Railway</button>
+                </div>
+                <div id="railway-fields" hidden>
+                    <div class="target-grid">
+                        <div>
+                            <label for="project-search">Project</label>
+                            <div class="combobox">
+                                <input
+                                    id="project-search"
+                                    type="search"
+                                    role="combobox"
+                                    placeholder="Search projects…"
+                                    autocomplete="off"
+                                    aria-autocomplete="list"
+                                    aria-expanded="false"
+                                    aria-controls="project-options"
+                                />
+                                <div
+                                    id="project-options"
+                                    class="combobox-list"
+                                    role="listbox"
+                                    hidden
+                                ></div>
+                            </div>
+                        </div>
+                        <div>
+                            <label for="service-search">Service</label>
+                            <div class="combobox">
+                                <input
+                                    id="service-search"
+                                    type="search"
+                                    role="combobox"
+                                    placeholder="Search services…"
+                                    autocomplete="off"
+                                    aria-autocomplete="list"
+                                    aria-expanded="false"
+                                    aria-controls="service-options"
+                                />
+                                <div
+                                    id="service-options"
+                                    class="combobox-list"
+                                    role="listbox"
+                                    hidden
+                                ></div>
+                            </div>
+                        </div>
+                        <div>
+                            <label for="environment-search">Environment</label>
+                            <div class="combobox">
+                                <input
+                                    id="environment-search"
+                                    type="search"
+                                    role="combobox"
+                                    placeholder="Search environments…"
+                                    autocomplete="off"
+                                    aria-autocomplete="list"
+                                    aria-expanded="false"
+                                    aria-controls="environment-options"
+                                />
+                                <div
+                                    id="environment-options"
+                                    class="combobox-list"
+                                    role="listbox"
+                                    hidden
+                                ></div>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="small">
+                        Choose a project, its <strong>Supabase Studio</strong>
+                        service, then the target environment.
+                    </p>
+                    <button id="add-to-railway" disabled>
+                        Generate and add credentials
+                    </button>
+                </div>
+                <p id="railway-status" class="status small" role="status">
+                    Not connected.
+                </p>
+            </section>
+
+            <section class="card">
+                <h2>Railway variables</h2>
+                <textarea id="output" spellcheck="false" readonly></textarea>
+            </section>
+
+            <section class="card">
+                <h2>Generation logic</h2>
+                <p>
+                    This page ports the logic from
+                    <code>docker/utils/generate-keys.sh</code> and
+                    <code>docker/utils/add-new-auth-keys.sh</code> to browser
+                    JavaScript: random bytes replace <code>openssl rand</code>,
+                    WebCrypto HMAC signs legacy HS256 JWTs, WebCrypto ECDSA
+                    signs ES256 JWTs, and SHA-256 creates opaque key checksums.
+                    Railway integration uses OAuth Authorization Code with PKCE
+                    and one GraphQL bulk variable mutation. No third-party code
+                    runs on this page.
+                </p>
+                <details>
+                    <summary>Show this page's full source code</summary>
+                    <pre id="source"></pre>
+                </details>
+            </section>
+        </main>
+
+        <script>
+            const textEncoder = new TextEncoder();
+            const output = document.getElementById("output");
+            const expInput = document.getElementById("exp");
+            const connectButton = document.getElementById("connect");
+            const disconnectButton = document.getElementById("disconnect");
+            const railwayFields = document.getElementById("railway-fields");
+            const railwayStatus = document.getElementById("railway-status");
+            const addButton = document.getElementById("add-to-railway");
+            const proxyConsent = document.getElementById("proxy-consent");
+            const railwayBase = "https://backboard.railway.com";
+            const railwayClientId = "rlwy_oaci_Rrr3Ou0IqOynz3BV2CVFkj6O";
+            const railwayProxyUrl =
+                "https://supabase-railway-proxy.sixfalls.workers.dev/railway/graphql";
+            let credentials;
+            let railwayProjects = [];
+            const selectedTarget = {
+                projectId: "",
+                serviceId: "",
+                environmentId: "",
+            };
+
+            function createCombobox(name, getOptions, onSelect) {
+                const input = document.getElementById(`${name}-search`);
+                const list = document.getElementById(`${name}-options`);
+                let activeIndex = -1;
+
+                function options() {
+                    const query = input.value.trim().toLocaleLowerCase();
+                    return getOptions().filter((option) =>
+                        option.name.toLocaleLowerCase().includes(query),
+                    );
+                }
+
+                function close() {
+                    list.hidden = true;
+                    input.setAttribute("aria-expanded", "false");
+                    activeIndex = -1;
+                }
+
+                function render() {
+                    const matches = options();
+                    activeIndex = Math.min(activeIndex, matches.length - 1);
+                    list.replaceChildren();
+                    if (!matches.length) {
+                        const empty = document.createElement("p");
+                        empty.className = "combobox-empty small";
+                        empty.textContent = "No matches found";
+                        list.append(empty);
+                    }
+                    matches.forEach((option, index) => {
+                        const button = document.createElement("button");
+                        button.type = "button";
+                        button.tabIndex = -1;
+                        button.className = "combobox-option";
+                        button.id = `${name}-option-${option.id}`;
+                        button.setAttribute("role", "option");
+                        button.setAttribute(
+                            "aria-selected",
+                            String(selectedTarget[`${name}Id`] === option.id),
+                        );
+                        button.classList.toggle(
+                            "is-active",
+                            index === activeIndex,
+                        );
+                        button.textContent = option.name;
+                        button.addEventListener("mousedown", (event) => {
+                            event.preventDefault();
+                            onSelect(option);
+                            close();
+                        });
+                        list.append(button);
+                    });
+                    list.hidden = false;
+                    input.setAttribute("aria-expanded", "true");
+                    const active = list.querySelector(".is-active");
+                    if (active) {
+                        input.setAttribute("aria-activedescendant", active.id);
+                        active.scrollIntoView({ block: "nearest" });
+                    } else {
+                        input.removeAttribute("aria-activedescendant");
+                    }
+                }
+
+                input.addEventListener("focus", () => {
+                    input.select();
+                    render();
+                });
+                input.addEventListener("input", () => {
+                    activeIndex = -1;
+                    render();
+                });
+                input.addEventListener("keydown", (event) => {
+                    const matches = options();
+                    if (event.key === "Escape") return close();
+                    if (event.key === "ArrowDown") {
+                        event.preventDefault();
+                        activeIndex = Math.min(
+                            activeIndex + 1,
+                            matches.length - 1,
+                        );
+                        render();
+                    } else if (event.key === "ArrowUp") {
+                        event.preventDefault();
+                        activeIndex = Math.max(activeIndex - 1, 0);
+                        render();
+                    } else if (event.key === "Enter" && matches.length) {
+                        event.preventDefault();
+                        onSelect(matches[Math.max(activeIndex, 0)]);
+                        close();
+                    }
+                });
+                input.addEventListener("blur", () =>
+                    setTimeout(() => {
+                        const selected = getOptions().find(
+                            ({ id }) => id === selectedTarget[`${name}Id`],
+                        );
+                        input.value = selected?.name || "";
+                        close();
+                    }),
+                );
+
+                return {
+                    setValue(option) {
+                        input.value = option?.name || "";
+                        input.disabled = !option && name !== "project";
+                        close();
+                    },
+                    reset() {
+                        input.value = "";
+                        input.disabled = name !== "project";
+                        close();
+                    },
+                };
+            }
+
+            function selectedProject() {
+                return railwayProjects.find(
+                    (project) => project.id === selectedTarget.projectId,
+                );
+            }
+
+            function updateAddButton() {
+                addButton.disabled =
+                    !Object.values(selectedTarget).every(Boolean);
+            }
+
+            const projectCombobox = createCombobox(
+                "project",
+                () => railwayProjects,
+                selectProject,
+            );
+            const serviceCombobox = createCombobox(
+                "service",
+                () => selectedProject()?.services || [],
+                selectService,
+            );
+            const environmentCombobox = createCombobox(
+                "environment",
+                () => selectedProject()?.environments || [],
+                selectEnvironment,
+            );
+
+            function selectProject(project) {
+                selectedTarget.projectId = project.id;
+                projectCombobox.setValue(project);
+                const service =
+                    project.services.find(({ name }) => /studio/i.test(name)) ||
+                    project.services[0];
+                const environment = project.environments[0];
+                selectedTarget.serviceId = service?.id || "";
+                selectedTarget.environmentId = environment?.id || "";
+                serviceCombobox.setValue(service);
+                environmentCombobox.setValue(environment);
+                updateAddButton();
+            }
+
+            function selectService(service) {
+                selectedTarget.serviceId = service.id;
+                serviceCombobox.setValue(service);
+                updateAddButton();
+            }
+
+            function selectEnvironment(environment) {
+                selectedTarget.environmentId = environment.id;
+                environmentCombobox.setValue(environment);
+                updateAddButton();
+            }
+
+            function randomUrlSafe(length = 32) {
+                return base64UrlFromBytes(bytes(length));
+            }
+
+            function redirectUri() {
+                return location.href.split(/[?#]/)[0];
+            }
+
+            async function json(response) {
+                const body = await response.json();
+                if (!response.ok)
+                    throw new Error(
+                        body.error_description ||
+                            body.error ||
+                            response.statusText,
+                    );
+                return body;
+            }
+
+            async function railwayGraphql(query, variables = {}) {
+                if (sessionStorage.getItem("railway_proxy_consent") !== "yes")
+                    throw new Error("Cloudflare Worker consent is required.");
+                if (railwayProxyUrl.includes("YOUR_WORKER"))
+                    throw new Error("Configure railwayProxyUrl in index.html.");
+                const token = sessionStorage.getItem("railway_access_token");
+                const body = await json(
+                    await fetch(railwayProxyUrl, {
+                        method: "POST",
+                        headers: {
+                            Authorization: `Bearer ${token}`,
+                            "Content-Type": "application/json",
+                        },
+                        body: JSON.stringify({ query, variables }),
+                    }),
+                );
+                if (body.errors) throw new Error(body.errors[0].message);
+                return body.data;
+            }
+
+            async function connectRailway() {
+                if (!proxyConsent.checked)
+                    throw new Error("Cloudflare Worker consent is required.");
+                sessionStorage.setItem("railway_proxy_consent", "yes");
+                railwayStatus.textContent = "Preparing secure Railway login...";
+                const verifier = randomUrlSafe(48);
+                const challenge = base64UrlFromBytes(
+                    new Uint8Array(
+                        await crypto.subtle.digest(
+                            "SHA-256",
+                            textEncoder.encode(verifier),
+                        ),
+                    ),
+                );
+                const state = randomUrlSafe();
+                sessionStorage.setItem("railway_verifier", verifier);
+                sessionStorage.setItem("railway_state", state);
+
+                const params = new URLSearchParams({
+                    response_type: "code",
+                    client_id: railwayClientId,
+                    redirect_uri: redirectUri(),
+                    scope: "openid project:member",
+                    state,
+                    code_challenge: challenge,
+                    code_challenge_method: "S256",
+                    prompt: "consent",
+                });
+                location.assign(`${railwayBase}/oauth/auth?${params}`);
+            }
+
+            async function finishRailwayLogin(code, state) {
+                if (state !== sessionStorage.getItem("railway_state"))
+                    throw new Error("Railway OAuth state did not match.");
+                const body = new URLSearchParams({
+                    grant_type: "authorization_code",
+                    code,
+                    client_id: railwayClientId,
+                    redirect_uri: redirectUri(),
+                    code_verifier: sessionStorage.getItem("railway_verifier"),
+                });
+                const tokens = await json(
+                    await fetch(`${railwayBase}/oauth/token`, {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/x-www-form-urlencoded",
+                        },
+                        body,
+                    }),
+                );
+                sessionStorage.setItem(
+                    "railway_access_token",
+                    tokens.access_token,
+                );
+                sessionStorage.removeItem("railway_verifier");
+                sessionStorage.removeItem("railway_state");
+                history.replaceState({}, "", redirectUri());
+            }
+
+            async function loadRailwayServices() {
+                const { externalWorkspaces } = await railwayGraphql(`
+                    query SharedProjects {
+                        externalWorkspaces { projects { id name } }
+                    }
+                `);
+                const projects = externalWorkspaces.flatMap(
+                    (workspace) => workspace.projects,
+                );
+                const details = await Promise.all(
+                    projects.map(({ id }) =>
+                        railwayGraphql(
+                            `query Project($id: String!) {
+                                project(id: $id) {
+                                    id name
+                                    services { edges { node { id name } } }
+                                    environments { edges { node { id name } } }
+                                }
+                            }`,
+                            { id },
+                        ),
+                    ),
+                );
+
+                railwayProjects = details.map(({ project }) => ({
+                    id: project.id,
+                    name: project.name,
+                    services: project.services.edges.map(({ node }) => node),
+                    environments: project.environments.edges.map(
+                        ({ node }) => node,
+                    ),
+                }));
+                if (!railwayProjects.length)
+                    throw new Error(
+                        "No services found. Reconnect and share a Railway project.",
+                    );
+
+                selectProject(
+                    railwayProjects.find((project) =>
+                        project.services.some(({ name }) =>
+                            /studio/i.test(name),
+                        ),
+                    ) || railwayProjects[0],
+                );
+
+                connectButton.textContent = "Change Railway access";
+                connectButton.disabled = !proxyConsent.checked;
+                railwayFields.hidden = false;
+                railwayStatus.textContent = "Connected to Railway.";
+            }
+
+            function disconnectRailway() {
+                for (const key of Object.keys(sessionStorage))
+                    if (key.startsWith("railway_"))
+                        sessionStorage.removeItem(key);
+                railwayProjects = [];
+                Object.keys(selectedTarget).forEach(
+                    (key) => (selectedTarget[key] = ""),
+                );
+                projectCombobox.reset();
+                serviceCombobox.reset();
+                environmentCombobox.reset();
+                railwayFields.hidden = true;
+                proxyConsent.checked = false;
+                connectButton.textContent = "Connect Railway";
+                connectButton.disabled = true;
+                updateAddButton();
+                railwayStatus.textContent =
+                    "Railway session cleared from this site.";
+            }
+
+            function bytes(length) {
+                const value = new Uint8Array(length);
+                crypto.getRandomValues(value);
+                return value;
+            }
+
+            function bytesToBinary(value) {
+                return Array.from(value, (byte) =>
+                    String.fromCharCode(byte),
+                ).join("");
+            }
+
+            function base64(value) {
+                return btoa(bytesToBinary(value));
+            }
+
+            function base64UrlFromBytes(value) {
+                return base64(value)
+                    .replace(/\+/g, "-")
+                    .replace(/\//g, "_")
+                    .replace(/=+$/g, "");
+            }
+
+            function base64UrlFromString(value) {
+                return base64UrlFromBytes(textEncoder.encode(value));
+            }
+
+            function hex(length) {
+                return Array.from(bytes(length), (byte) =>
+                    byte.toString(16).padStart(2, "0"),
+                ).join("");
+            }
+
+            async function sha256Base64Url(value) {
+                const digest = await crypto.subtle.digest(
+                    "SHA-256",
+                    textEncoder.encode(value),
+                );
+                return base64UrlFromBytes(new Uint8Array(digest));
+            }
+
+            async function hmacSha256Base64Url(secret, value) {
+                const key = await crypto.subtle.importKey(
+                    "raw",
+                    textEncoder.encode(secret),
+                    { name: "HMAC", hash: "SHA-256" },
+                    false,
+                    ["sign"],
+                );
+                const signature = await crypto.subtle.sign(
+                    "HMAC",
+                    key,
+                    textEncoder.encode(value),
+                );
+                return base64UrlFromBytes(new Uint8Array(signature));
+            }
+
+            async function signHs256(payload, jwtSecret) {
+                const header = { alg: "HS256", typ: "JWT" };
+                const encodedHeader = base64UrlFromString(
+                    JSON.stringify(header),
+                );
+                const encodedPayload = base64UrlFromString(
+                    JSON.stringify(payload),
+                );
+                const signedContent = `${encodedHeader}.${encodedPayload}`;
+                const signature = await hmacSha256Base64Url(
+                    jwtSecret,
+                    signedContent,
+                );
+                return `${signedContent}.${signature}`;
+            }
+
+            async function signEs256(payload, privateKey, kid) {
+                const header = { alg: "ES256", typ: "JWT", kid };
+                const encodedHeader = base64UrlFromString(
+                    JSON.stringify(header),
+                );
+                const encodedPayload = base64UrlFromString(
+                    JSON.stringify(payload),
+                );
+                const signedContent = `${encodedHeader}.${encodedPayload}`;
+                const signature = await crypto.subtle.sign(
+                    { name: "ECDSA", hash: "SHA-256" },
+                    privateKey,
+                    textEncoder.encode(signedContent),
+                );
+                return `${signedContent}.${base64UrlFromBytes(new Uint8Array(signature))}`;
+            }
+
+            async function generateOpaqueKey(prefix) {
+                const projectRef = "supabase-self-hosted";
+                const random = base64UrlFromBytes(bytes(17)).slice(0, 22);
+                const intermediate = `${prefix}${random}`;
+                const checksum = (
+                    await sha256Base64Url(`${projectRef}|${intermediate}`)
+                ).slice(0, 8);
+                return `${intermediate}_${checksum}`;
+            }
+
+            async function generate() {
+                const iat = Math.floor(Date.now() / 1000);
+                const exp = iat + Number(expInput.value) * 24 * 60 * 60;
+                if (!Number.isInteger(exp) || exp <= iat) {
+                    throw new Error(
+                        "JWT timestamps must be integers, and exp must be greater than iat.",
+                    );
+                }
+
+                const jwtSecret = base64(bytes(30));
+                const anonPayload = { role: "anon", iss: "supabase", iat, exp };
+                const servicePayload = {
+                    role: "service_role",
+                    iss: "supabase",
+                    iat,
+                    exp,
+                };
+                const anonKey = await signHs256(anonPayload, jwtSecret);
+                const serviceRoleKey = await signHs256(
+                    servicePayload,
+                    jwtSecret,
+                );
+
+                const keyPair = await crypto.subtle.generateKey(
+                    { name: "ECDSA", namedCurve: "P-256" },
+                    true,
+                    ["sign", "verify"],
+                );
+                const privateJwk = await crypto.subtle.exportKey(
+                    "jwk",
+                    keyPair.privateKey,
+                );
+                const kid = crypto.randomUUID();
+                const octKey = {
+                    kty: "oct",
+                    k: base64UrlFromBytes(textEncoder.encode(jwtSecret)),
+                    alg: "HS256",
+                };
+                const jwtKeys = [
+                    {
+                        kty: "EC",
+                        kid,
+                        use: "sig",
+                        key_ops: ["sign", "verify"],
+                        alg: "ES256",
+                        ext: true,
+                        crv: privateJwk.crv,
+                        x: privateJwk.x,
+                        y: privateJwk.y,
+                        d: privateJwk.d,
+                    },
+                    octKey,
+                ];
+                const jwtJwks = {
+                    keys: [
+                        {
+                            kty: "EC",
+                            kid,
+                            use: "sig",
+                            key_ops: ["verify"],
+                            alg: "ES256",
+                            ext: true,
+                            crv: privateJwk.crv,
+                            x: privateJwk.x,
+                            y: privateJwk.y,
+                        },
+                        octKey,
+                    ],
+                };
+                const anonKeyAsymmetric = await signEs256(
+                    anonPayload,
+                    keyPair.privateKey,
+                    kid,
+                );
+                const serviceRoleKeyAsymmetric = await signEs256(
+                    servicePayload,
+                    keyPair.privateKey,
+                    kid,
+                );
+
+                const values = {
+                    JWT_SECRET: jwtSecret,
+                    ANON_KEY: anonKey,
+                    SERVICE_ROLE_KEY: serviceRoleKey,
+                    SUPABASE_PUBLISHABLE_KEY:
+                        await generateOpaqueKey("sb_publishable_"),
+                    SUPABASE_SECRET_KEY: await generateOpaqueKey("sb_secret_"),
+                    ANON_KEY_ASYMMETRIC: anonKeyAsymmetric,
+                    SERVICE_ROLE_KEY_ASYMMETRIC: serviceRoleKeyAsymmetric,
+                    JWT_KEYS: JSON.stringify(jwtKeys),
+                    JWT_JWKS: JSON.stringify(jwtJwks),
+                };
+                credentials = values;
+
+                output.value = Object.entries(values)
+                    .map(([key, value]) => `${key}=${value}`)
+                    .join("\n");
+                return values;
+            }
+
+            async function addCredentialsToRailway() {
+                const target = { ...selectedTarget };
+                const project = railwayProjects.find(
+                    ({ id }) => id === target.projectId,
+                );
+                const service = project.services.find(
+                    ({ id }) => id === target.serviceId,
+                );
+                const environment = project.environments.find(
+                    ({ id }) => id === target.environmentId,
+                );
+                const targetName = `${project.name} / ${service.name} / ${environment.name}`;
+                addButton.disabled = true;
+                railwayStatus.textContent = "Generating credentials...";
+                try {
+                    await generate();
+                    railwayStatus.textContent =
+                        "Adding credentials to Railway...";
+                    await railwayGraphql(
+                        `mutation AddVariables($input: VariableCollectionUpsertInput!) {
+                            variableCollectionUpsert(input: $input)
+                        }`,
+                        {
+                            input: {
+                                ...target,
+                                variables: credentials,
+                            },
+                        },
+                    );
+                    railwayStatus.textContent = `Added ${Object.keys(credentials).length} credentials to ${targetName}. Review and deploy Railway's staged changes.`;
+                } catch (error) {
+                    railwayStatus.textContent = `Error: ${error.message}`;
+                } finally {
+                    updateAddButton();
+                }
+            }
+
+            document
+                .getElementById("generate")
+                .addEventListener("click", async () => {
+                    try {
+                        output.value = "Generating...";
+                        await generate();
+                    } catch (error) {
+                        output.value = `Error: ${error.message}`;
+                    }
+                });
+
+            document
+                .getElementById("copy")
+                .addEventListener("click", async () => {
+                    if (!output.value || output.value === "Generating...")
+                        return;
+                    await navigator.clipboard.writeText(output.value);
+                });
+
+            proxyConsent.checked =
+                sessionStorage.getItem("railway_proxy_consent") === "yes";
+            connectButton.disabled = !proxyConsent.checked;
+            proxyConsent.addEventListener("change", () => {
+                connectButton.disabled = !proxyConsent.checked;
+            });
+
+            connectButton.addEventListener("click", async () => {
+                connectButton.disabled = true;
+                try {
+                    await connectRailway();
+                } catch (error) {
+                    railwayStatus.textContent = `Error: ${error.message}`;
+                    connectButton.disabled = false;
+                }
+            });
+            disconnectButton.addEventListener("click", disconnectRailway);
+            addButton.addEventListener("click", addCredentialsToRailway);
+
+            expInput.value = "3650";
+            document.getElementById("source").textContent =
+                "<!doctype html>\n" + document.documentElement.outerHTML;
+
+            (async function restoreRailway() {
+                const params = new URLSearchParams(location.search);
+                try {
+                    if (params.get("error"))
+                        throw new Error(
+                            params.get("error_description") ||
+                                params.get("error"),
+                        );
+                    if (params.get("code"))
+                        await finishRailwayLogin(
+                            params.get("code"),
+                            params.get("state"),
+                        );
+                    if (sessionStorage.getItem("railway_access_token"))
+                        await loadRailwayServices();
+                } catch (error) {
+                    history.replaceState({}, "", redirectUri());
+                    sessionStorage.removeItem("railway_access_token");
+                    railwayStatus.textContent = `Error: ${error.message}`;
+                    connectButton.disabled = !proxyConsent.checked;
+                }
+            })();
+        </script>
+    </body>
+</html>
